@@ -252,6 +252,8 @@ func (a *Application) runTask(description string) {
 		return
 	}
 
+	description = a.enrichTaskWithFactory(description, emit)
+
 	task := loop.Task{
 		ID:          generateTaskID(),
 		Description: description,

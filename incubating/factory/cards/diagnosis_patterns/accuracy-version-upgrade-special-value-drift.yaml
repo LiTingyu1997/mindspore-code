@@ -1,0 +1,42 @@
+kind: diagnosis_pattern
+id: accuracy-version-upgrade-special-value-drift
+title: Version upgrade changes special-value or boundary-value behavior
+symptom: accuracy
+severity: high
+lifecycle:
+  state: stable
+source:
+  kind: manual
+confidence:
+  level: observed
+tags: [accuracy, version, cann, upgrade, inf, nan, fp16, fp64, boundary]
+when_to_use:
+  - issue appears only after framework or CANN upgrade
+  - repro includes Inf, NaN, fp16, fp64, or other sensitive boundary conditions
+  - same testcase worked on older package versions
+symptoms:
+  - special-value semantics differ after upgrade
+  - same operator behaves differently after CANN bump
+  - only one dtype or boundary-value path regresses after version change
+strong_signals:
+  - comments say switching back to the old CANN package removes the issue
+  - issue mentions inf handling, anomalous values, or special dtype path
+  - regression is version-scoped rather than model-scoped
+description: |
+  A framework or CANN upgrade changes the behavior of one operator or numerical
+  path only for special values, boundary conditions, or sensitive dtype paths.
+root_cause_hypothesis:
+  primary: version-scoped semantics or kernel-path change
+  alternatives:
+    - testcase threshold no longer matches the upgraded semantics
+    - compare harness handles special values incorrectly
+required_checks:
+  - bisect by framework or CANN version when possible
+  - test the same special-value repro on old and new packages
+  - record whether the change is limited to one dtype or boundary-value path
+do_not:
+  - do not assume a model-wide drift before isolating the operator and value class
+  - do not patch around the issue without confirming version scope
+references:
+  - accuracy-agent/ascend-precision-notes
+  - accuracy-agent/precision-classification-map

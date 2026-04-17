@@ -89,6 +89,8 @@ func (a *Application) handleCommand(input string) {
 		a.cmdIntegrate(expanded)
 	case "/preflight":
 		a.cmdPreflight(cmd.Remainder)
+	case "/factory":
+		a.cmdFactory(args, cmd.Remainder)
 	case "/now":
 		a.cmdNow()
 	case "/skill":
@@ -879,4 +881,3 @@ func defaultSkillRequest(skillName string) string {
 		skillName,
 	)
 }
-

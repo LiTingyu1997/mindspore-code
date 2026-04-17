@@ -17,6 +17,7 @@ import (
 	"github.com/mindspore-lab/mindspore-cli/configs"
 	"github.com/mindspore-lab/mindspore-cli/integrations/llm"
 	"github.com/mindspore-lab/mindspore-cli/integrations/skills"
+	factorypkg "github.com/mindspore-lab/mindspore-cli/internal/factory"
 	issuepkg "github.com/mindspore-lab/mindspore-cli/internal/issues"
 	projectpkg "github.com/mindspore-lab/mindspore-cli/internal/project"
 	itrain "github.com/mindspore-lab/mindspore-cli/internal/train"
@@ -68,6 +69,10 @@ type Application struct {
 	skillLoader   *skills.Loader
 	skillsHomeDir string
 	startupOnce   sync.Once
+
+	// Factory
+	factoryRoot     string
+	factoryPatterns []factorypkg.DiagnosisPattern
 
 	// Issue tracking
 	issueService *issuepkg.Service
@@ -219,6 +224,9 @@ func Wire(cfg BootstrapConfig) (*Application, error) {
 
 	registerSkillCommands(skillLoader.List())
 
+	factoryRoot := filepath.Join(workDir, "incubating", "factory")
+	factoryPatterns, _ := factorypkg.LoadDiagnosisPatterns(factoryRoot)
+
 	managerCfg := agentctx.DefaultManagerConfig()
 	managerCfg.ContextWindow = config.Context.Window
 	managerCfg.ReserveTokens = config.Context.ReserveTokens
@@ -334,6 +342,8 @@ func Wire(cfg BootstrapConfig) (*Application, error) {
 		llmReady:                llmReady,
 		skillLoader:             skillLoader,
 		skillsHomeDir:           strings.TrimSpace(homeDir),
+		factoryRoot:             factoryRoot,
+		factoryPatterns:         factoryPatterns,
 		activeModelPresetID:     activePresetID,
 		needsSetupPopup:         needsSetupPopup,
 		savedModelToken:         savedModelToken,

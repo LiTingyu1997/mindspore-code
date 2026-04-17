@@ -226,7 +226,6 @@ func (r *Registry) registerDefaults() {
 		Usage:       "/issues [status]",
 	})
 
-
 	r.Register(Command{
 		Name:        "/diagnose",
 		Description: "Diagnose a problem or issue",
@@ -255,6 +254,12 @@ func (r *Registry) registerDefaults() {
 		Name:        "/preflight",
 		Description: "Check workspace readiness for training or inference",
 		Usage:       "/preflight [description]",
+	})
+
+	r.Register(Command{
+		Name:        "/factory",
+		Description: "Inspect local factory cards and matches",
+		Usage:       "/factory <status|why> [text]",
 	})
 
 	r.Register(Command{

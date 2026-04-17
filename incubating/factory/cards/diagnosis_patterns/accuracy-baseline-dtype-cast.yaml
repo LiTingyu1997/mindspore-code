@@ -1,0 +1,46 @@
+kind: diagnosis_pattern
+id: accuracy-baseline-dtype-cast
+title: Reference baseline silently downgrades dtype
+symptom: accuracy
+severity: high
+lifecycle:
+  state: stable
+source:
+  kind: manual
+confidence:
+  level: observed
+tags: [accuracy, baseline, compare, dtype, float64, fp64, scalar, 0d, test]
+when_to_use:
+  - float64 or other high-precision case fails unexpectedly
+  - cross-framework compare is involved
+  - scalar or 0D path appears in the repro
+symptoms:
+  - fp64 only mismatch
+  - float64 case fails but float32 passes
+  - scalar or 0D compare failure
+strong_signals:
+  - testcase says float64 but the reference path casts to float32
+  - compare helper uses a generic else branch that downgrades dtype
+  - numerically sensitive operator such as tan, log, exp, div, reciprocal, or sqrt
+non_signals:
+  - large absolute error by itself
+  - Ascend backend by itself
+description: |
+  A reported operator precision issue is actually created by the test harness or
+  reference implementation silently downgrading high-precision input to a lower
+  precision dtype before computing the baseline result.
+root_cause_hypothesis:
+  primary: test-harness or reference baseline bug
+  alternatives:
+    - tolerance misconfiguration
+    - scalar or 0D special-case branch mismatch
+required_checks:
+  - trace testcase dtype through the reference implementation end to end
+  - inspect compare helpers for astype(float32) or similar silent cast
+  - rerun the failing case with dtype preserved in the reference path
+do_not:
+  - do not blame the operator before verifying reference dtype
+  - do not trust testcase names without tracing the actual runtime dtype
+references:
+  - accuracy-agent/reference-baseline-triage
+  - accuracy-agent/precision-classification-map

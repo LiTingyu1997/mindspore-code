@@ -1,0 +1,42 @@
+kind: diagnosis_pattern
+id: accuracy-testcase-parameter-misconfigured
+title: Testcase parameter or threshold is misconfigured
+symptom: accuracy
+severity: medium
+lifecycle:
+  state: stable
+source:
+  kind: manual
+confidence:
+  level: observed
+tags: [accuracy, testcase, threshold, baseline, cann-upgrade, validation]
+when_to_use:
+  - issue appears only in one or a few curated testcases
+  - testcase was recently adjusted for a new version or backend
+  - root cause discussion mentions case settings rather than model logic
+symptoms:
+  - precision failure disappears after changing testcase parameters
+  - cann or version upgrade only breaks one tightly constrained case
+  - threshold or baseline window looks unusually strict for the scenario
+strong_signals:
+  - root cause says the case parameters are unreasonable
+  - fix is to modify the testcase instead of product code
+  - the problem is reproducible only under a narrow synthetic setup
+description: |
+  The reported precision problem is caused by unreasonable testcase parameters,
+  threshold settings, or validation setup rather than a true product-side
+  numerical bug.
+root_cause_hypothesis:
+  primary: testcase design or threshold bug
+  alternatives:
+    - compare-harness branch bug
+    - expected numerical drift after backend evolution
+required_checks:
+  - inspect testcase-specific thresholds and synthetic input settings
+  - compare the failing case against a minimally relaxed but still meaningful setup
+  - verify whether product code changes are actually required
+do_not:
+  - do not file operator bugs before checking testcase validity
+  - do not widen thresholds blindly without identifying why the current setup is wrong
+references:
+  - accuracy-agent/precision-classification-map

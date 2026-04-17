@@ -1,0 +1,70 @@
+required: [kind, id, symptom, lifecycle, source, confidence, severity, description, strong_signals, required_checks]
+properties:
+  kind:
+    const: diagnosis_pattern
+  id:
+    type: string
+  title:
+    type: string
+  symptom:
+    enum: [failure, accuracy, performance]
+  severity:
+    enum: [low, medium, high, critical]
+  lifecycle:
+    type: object
+    properties:
+      state:
+        enum: [draft, stable, archived]
+  source:
+    type: object
+    properties:
+      kind:
+        enum: [bootstrap, execution, manual]
+  confidence:
+    type: object
+    properties:
+      level:
+        enum: [bootstrap, observed, verified]
+  tags:
+    type: array
+    items:
+      type: string
+  when_to_use:
+    type: array
+    items:
+      type: string
+  symptoms:
+    type: array
+    items:
+      type: string
+  strong_signals:
+    type: array
+    items:
+      type: string
+  non_signals:
+    type: array
+    items:
+      type: string
+  description:
+    type: string
+  root_cause_hypothesis:
+    type: object
+    properties:
+      primary:
+        type: string
+      alternatives:
+        type: array
+        items:
+          type: string
+  required_checks:
+    type: array
+    items:
+      type: string
+  do_not:
+    type: array
+    items:
+      type: string
+  references:
+    type: array
+    items:
+      type: string

@@ -1,0 +1,43 @@
+kind: diagnosis_pattern
+id: accuracy-parallel-state-reset-missing
+title: Parallel accumulated state is not reset across the correct domain
+symptom: accuracy
+severity: high
+lifecycle:
+  state: stable
+source:
+  kind: manual
+confidence:
+  level: observed
+tags: [accuracy, model, parallel, moe, pp, loss, state, reset]
+when_to_use:
+  - model-level loss or auxiliary loss fails to align
+  - pipeline or expert-parallel strategy is involved
+  - issue is stable in one distributed strategy and disappears in another
+symptoms:
+  - load balancing loss or auxiliary loss spikes
+  - step1 or early loss mismatch only under specific parallel topology
+  - moe or pipeline-parallel scenarios show deterministic spikes
+strong_signals:
+  - root cause mentions reset or accumulation state not happening on every PP domain
+  - model logic is correct on single pipeline or narrower parallel scope
+  - mismatch is in loss bookkeeping rather than raw operator output
+description: |
+  A model-level accuracy mismatch is caused by accumulated state, auxiliary
+  statistics, or loss bookkeeping not being reset or synchronized across the
+  intended parallel domains.
+root_cause_hypothesis:
+  primary: parallel state reset or accumulation bug
+  alternatives:
+    - communication reduction mismatch
+    - optimizer-step synchronization issue
+required_checks:
+  - inspect state reset points across all PP or expert domains
+  - compare single-domain and multi-domain behavior
+  - localize whether the mismatch is in auxiliary loss bookkeeping instead of core forward numerics
+do_not:
+  - do not blame one low-level operator before checking model-state management
+  - do not treat distributed-only loss spikes as generic numerical noise
+references:
+  - accuracy-agent/msprobe-grad-probe
+  - accuracy-agent/precision-classification-map

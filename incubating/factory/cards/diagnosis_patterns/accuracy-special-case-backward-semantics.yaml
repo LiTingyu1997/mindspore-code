@@ -1,0 +1,43 @@
+kind: diagnosis_pattern
+id: accuracy-special-case-backward-semantics
+title: Backward semantics are wrong on a special-case input branch
+symptom: accuracy
+severity: high
+lifecycle:
+  state: stable
+source:
+  kind: manual
+confidence:
+  level: observed
+tags: [accuracy, backward, nan, inf, special-case, semantics, gradient]
+when_to_use:
+  - issue only appears on special inputs such as all NaN, all Inf, count==0, or empty-like branches
+  - forward may look reasonable but backward or gradient behavior is wrong
+  - compare points to one operator with special-case semantics
+symptoms:
+  - all-NaN input produces wrong gradient behavior
+  - count==0 or masked branch clears gradients unexpectedly
+  - special-value branch differs from framework baseline
+strong_signals:
+  - root cause mentions special-case branch in backward path
+  - fix introduces dedicated backward implementation instead of reusing a generic chain
+  - issue vanishes on ordinary finite inputs
+description: |
+  The operator is numerically fine on ordinary inputs, but its backward or
+  special-case semantics are wrong when entering a branch such as all-NaN,
+  count==0, or other boundary conditions.
+root_cause_hypothesis:
+  primary: operator special-case backward semantics bug
+  alternatives:
+    - baseline handling of special values differs
+    - mask or count computation is incorrect upstream
+required_checks:
+  - isolate the special-case input branch with a minimal repro
+  - compare forward and backward separately on the same special input
+  - inspect whether a generic backward chain is incorrectly clearing or masking gradients
+do_not:
+  - do not generalize from ordinary finite inputs
+  - do not stop at forward correctness when the report is about gradient behavior
+references:
+  - accuracy-agent/operator-accuracy-triage
+  - accuracy-agent/msprobe-single-op-repro

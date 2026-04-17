@@ -4,6 +4,7 @@ created_at: "2026-03-19"
 card_count:
   operators: 6
   known_issues: 3
+  diagnosis_patterns: 5
   perf_features: 9
   algo_features: 9
   models: 1
@@ -17,6 +18,11 @@ cards:
   - { id: dsa-torch27-ascend, kind: known_issue, path: known_issues/dsa-torch27-ascend.yaml }
   - { id: fp16-softmax-drift, kind: known_issue, path: known_issues/fp16-softmax-drift.yaml }
   - { id: cann-flash-attn-version, kind: known_issue, path: known_issues/cann-flash-attn-version.yaml }
+  - { id: accuracy-baseline-dtype-cast, kind: diagnosis_pattern, path: diagnosis_patterns/accuracy-baseline-dtype-cast.yaml }
+  - { id: accuracy-testcase-parameter-misconfigured, kind: diagnosis_pattern, path: diagnosis_patterns/accuracy-testcase-parameter-misconfigured.yaml }
+  - { id: accuracy-parallel-state-reset-missing, kind: diagnosis_pattern, path: diagnosis_patterns/accuracy-parallel-state-reset-missing.yaml }
+  - { id: accuracy-special-case-backward-semantics, kind: diagnosis_pattern, path: diagnosis_patterns/accuracy-special-case-backward-semantics.yaml }
+  - { id: accuracy-version-upgrade-special-value-drift, kind: diagnosis_pattern, path: diagnosis_patterns/accuracy-version-upgrade-special-value-drift.yaml }
   - { id: fused-adam, kind: perf_feature, path: perf_features/fused-adam.yaml }
   - { id: flash-attn-v2, kind: perf_feature, path: perf_features/flash-attn-v2.yaml }
   - { id: gradient-ckpt, kind: perf_feature, path: perf_features/gradient-ckpt.yaml }
